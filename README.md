@@ -28,7 +28,7 @@ Responsive React dashboard for Meridian Commerce sales metrics and transaction l
 ## Install and run locally
 
 ```bash
-git clone https://github.com/mailsendram esh/meridian-sales-dashboard.git
+git clone https://github.com/mailsendramesh/meridian-sales-dashboard.git
 cd meridian-sales-dashboard
 npm install
 npm run dev
