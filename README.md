@@ -1,153 +1,140 @@
 # Meridian Commerce — Sales Dashboard
 
-A responsive React dashboard for reviewing Meridian Commerce sales metrics and transaction activity.
+Responsive React 18 + Vite dashboard for reviewing Meridian Commerce sales metrics and 36 fixture transactions.
 
-## Live application
+## Links
 
-- Production URL: https://meridian-sales-dashboard.vercel.app/
-- GitHub repository: https://github.com/mailsendramesh/meridian-sales-dashboard
+- Production: https://meridian-sales-dashboard.vercel.app/
+- Source repository: https://github.com/mailsendramesh/meridian-sales-dashboard
 
-## Features implemented
+## Features
 
-- Sales overview with four summary cards:
-  - Net Sales
-  - Total Orders
-  - Paid Orders
-  - Average Paid Order
-- Transaction table with transaction ID, date, product, quantity, unit price, total, and status.
+- Four summary metrics: Net Sales, Total Orders, Paid Orders and Average Paid Order.
+- Transaction table with ID, date, product, quantity, unit price, total and status.
 - Search by transaction ID or product.
-- Status filter (All, Paid, Pending, Refunded).
-- Reset control for search, status, and sorting.
-- Sorting by date and total amount.
-- Client-side pagination with 10, 20, or 50 rows per page.
-- Previous/Next navigation and visible record/page counts.
-- Loading and error states, including a retry action.
-- Responsive sidebar navigation for Overview and Transactions.
-- INR currency formatting and Indian date formatting.
-
-## Technology
-
-- React
-- Vite
-- JavaScript (ES modules)
-- CSS
-- Static JSON data files
+- Status filtering: All, Paid, Pending and Refunded.
+- Sorting by date and total.
+- Client-side pagination with 10, 20 or 50 rows per page, Previous/Next controls and record/page indicators.
+- Reset filters, loading state, error/retry state and empty-results state.
+- Responsive sidebar/navigation and INR/date formatting.
 
 ## Requirements
 
-- Node.js (LTS recommended)
+- Node.js (current LTS recommended)
 - npm
 
-## Local setup
+## Install and run
 
-1. Clone the repository:
+```bash
+git clone https://github.com/mailsendramesh/meridian-sales-dashboard.git
+cd meridian-sales-dashboard
+npm install
+npm run dev
+```
 
-   ```bash
-   git clone https://github.com/mailsendramesh/meridian-sales-dashboard.git
-   ```
+Open the local URL printed by Vite (normally http://localhost:5173).
 
-2. Enter the project directory:
-
-   ```bash
-   cd meridian-sales-dashboard
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Start the Vite development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open the local URL printed by Vite (usually `http://localhost:5173`).
-
-## Production build
-
-Run:
+## Production build and preview
 
 ```bash
 npm run build
-```
-
-Vite writes the production output to `dist/`.
-
-To preview the production build locally:
-
-```bash
 npm run preview
 ```
 
-## Data and API configuration
+The production build is written to `dist/`.
 
-The frontend reads the summary and transaction JSON resources through `src/api.js`. The default API base is derived from Vite's `BASE_URL`, and the endpoint files are:
+## Component structure and props
 
-- `api/summary.json`
-- `api/transactions.json`
+The current application components are defined inside `src/App.jsx`:
 
-The repository includes static JSON data under `public/api/`. This implementation uses static JSON resources; it should not be described as a connected production database or a live transactional backend.
+| Component | Props | Responsibility |
+|---|---|---|
+| `App` (default export) | None | Fetches summary and transactions; owns loading/error state, search, status, sort, menu and pagination state; renders the dashboard. |
+| `SummaryCard` | `title`, `value`, `subtitle`, `icon`, `color` | Displays one KPI card. |
+| `Sidebar` | `open`, `onClose` | Responsive navigation drawer and account footer. |
+| `SortButton` | `label`, `field`, `sort`, `onSort` | Toggles ascending/descending sort for a column. |
+| `TransactionTable` | `transactions`, `sort`, `onSort` | Renders transaction rows, sortable Date/Total headings and the empty-results state. |
 
-If a different API base is required, configure `VITE_API_BASE_URL` in the deployment environment and ensure that the configured service returns the expected JSON structure.
+Global styles and responsive layout rules are in `src/App.css`. The React entry point is `src/main.jsx`.
 
-### Expected data shape
+## API integration
 
-The summary response must include:
+Endpoint paths are defined in `src/api.js`:
 
-- `currency` with value `INR`
-- `revenue`
-- `orders`
-- `paidOrders`
-- `averageOrderValue`
+- `GET {API_BASE}/summary.json`
+- `GET {API_BASE}/transactions.json`
 
-The transactions response must include a `transactions` array. Each transaction row is expected to provide:
+The current default is `VITE_API_BASE` when set, otherwise Vite's `BASE_URL` followed by `api`. The checked-in `.env.example` sets `VITE_API_BASE=/api`.
 
-- `id`
-- `date`
-- `product`
-- `quantity`
-- `unitPrice`
-- `total`
-- `status`
+The default deployed/local fixture files are:
 
-Supported status values in the current interface are `Paid`, `Pending`, and `Refunded`.
+- `public/api/summary.json`
+- `public/api/transactions.json`
 
-## Project structure
+Expected summary object:
+
+```json
+{
+  "currency": "INR",
+  "revenue": 46337,
+  "orders": 36,
+  "paidOrders": 28,
+  "averageOrderValue": 1654.89
+}
+```
+
+Expected transaction response: an object with a `transactions` array. Each row has `id`, `date` (ISO date), `product`, `quantity`, `unitPrice`, `total` and `status`. Status values used by this UI are `Paid`, `Pending` and `Refunded`.
+
+## Fixture profiles
+
+The repository includes these profiles:
+
+- **Default (production):** `public/api/summary.json` and `public/api/transactions.json`; 36 transaction rows. Fixture status totals: 28 Paid, 4 Pending and 4 Refunded. Summary fixture values: revenue INR 46,337; 36 orders; 28 paid orders; average paid order INR 1,654.89.
+- **Empty:** `public/api/empty/summary.json` and `public/api/empty/transactions.json`; zero summary counts/value and an empty transactions array. Can be selected for a local test by setting `VITE_API_BASE=/api/empty`.
+- **Error:** `public/api/error/README.txt` documents this intentionally incomplete profile. It contains no summary or transactions JSON, so requests should exercise the fetch error/retry path. Select locally with `VITE_API_BASE=/api/error`.
+
+For a local alternate profile, set `VITE_API_BASE` in a local environment file and restart Vite. Do not commit credentials or local environment files.
+
+## Repository structure
 
 ```text
 meridian-sales-dashboard/
 ├── public/
 │   └── api/
 │       ├── summary.json
-│       └── transactions.json
+│       ├── transactions.json
+│       ├── empty/
+│       │   ├── summary.json
+│       │   └── transactions.json
+│       └── error/
+│           └── README.txt
 ├── src/
 │   ├── api.js
 │   ├── App.jsx
 │   ├── App.css
 │   └── main.jsx
+├── .env.example
+├── .gitignore
 ├── index.html
 ├── package.json
 ├── package-lock.json
 └── vite.config.js
 ```
 
-The exact repository may contain additional generated or configuration files.
+## QA and limitations
 
-## Pagination behavior
+See `TEST_CASES.csv` for recorded actual outcomes. Do not mark a test as passed unless it has actually been executed and evidence captured. Record the browser name/version for each browser-based test; the current evidence set does not establish a complete browser/version matrix.
 
-Pagination is applied after search, status filtering, and sorting. Changing the search term, status, or sort order returns the table to page 1. The page-size selector supports 10, 20, and 50 rows.
+- The app uses static JSON fixtures, not a live business database.
+- The current package scripts provide `dev`, `build` and `preview`; no automated test script is defined in `package.json`.
+- The stylesheet is regular CSS (`src/App.css`), not CSS Modules or Styled Components.
+- Cross-browser, viewport-specific and keyboard/accessibility claims require evidence from actual runs.
 
-## QA and known limitations
+## Security and deployment
 
-See `TEST_CASES.csv` for the current verification record. Tests that have not been manually executed are explicitly marked `Not Run`.
-
-- The current data source is static JSON, not a live business database.
-- No automated test script was confirmed in the supplied project files.
-- Responsive behavior, cross-browser compatibility, and accessibility require additional verification before making formal compliance claims.
-- The project currently uses a regular external stylesheet (`App.css`), not CSS Modules or Styled Components.
+- Do not commit `node_modules/`, `dist/`, secrets or `.env.local`.
+- Use the default `/api` profile for the production deployment.
+- The `.gitignore` excludes `node_modules/`, `dist/` and `.env.local`.
 
 ## Maintainer
 
