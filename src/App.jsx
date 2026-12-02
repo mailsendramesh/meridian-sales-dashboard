@@ -145,6 +145,8 @@ export default function App() {
   const [status, setStatus] = useState('All');
   const [sort, setSort] = useState({ field: 'date', direction: 'desc' });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -218,6 +220,30 @@ export default function App() {
 
     return result;
   }, [transactions, search, status, sort]);
+
+  // Pagination is applied after search, status filtering, and sorting.
+  const totalPages = Math.ceil(filteredTransactions.length / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const paginatedTransactions = filteredTransactions.slice(
+    startIndex,
+    startIndex + pageSize
+  );
+  const startRecord = filteredTransactions.length === 0 ? 0 : startIndex + 1;
+  const endRecord = Math.min(startIndex + pageSize, filteredTransactions.length);
+
+  // Return to page 1 whenever the user changes the result set.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, status, sort]);
+
+  // Keep the current page valid if the result count changes.
+  useEffect(() => {
+    if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    } else if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   const handleSort = (field) => {
     setSort((current) => ({
@@ -361,10 +387,56 @@ export default function App() {
                 </div>
 
                 <TransactionTable
-                  transactions={filteredTransactions}
+                  transactions={paginatedTransactions}
                   sort={sort}
                   onSort={handleSort}
                 />
+
+                <div className="pagination-container" aria-label="Transaction pagination">
+                  <div className="pagination-info">
+                    Showing {startRecord}–{endRecord} of {filteredTransactions.length} records
+                  </div>
+
+                  <div className="pagination-actions">
+                    <label className="page-size-control">
+                      Rows per page
+                      <select
+                        value={pageSize}
+                        onChange={(e) => {
+                          setPageSize(Number(e.target.value));
+                          setCurrentPage(1);
+                        }}
+                        aria-label="Rows per page"
+                      >
+                        <option value={10}>10</option>
+                        <option value={20}>20</option>
+                        <option value={50}>50</option>
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="pagination-button"
+                      onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                      disabled={currentPage === 1 || totalPages === 0}
+                    >
+                      Previous
+                    </button>
+
+                    <span className="page-number" aria-live="polite">
+                      Page {totalPages === 0 ? 0 : currentPage} of {totalPages}
+                    </span>
+
+                    <button
+                      type="button"
+                      className="pagination-button"
+                      onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                      disabled={currentPage >= totalPages || totalPages === 0}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
               </section>
 
               <footer className="page-footer">
