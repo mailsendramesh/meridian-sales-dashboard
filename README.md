@@ -1,6 +1,6 @@
 # Meridian Commerce — Sales Dashboard
 
-Responsive React dashboard for Meridian Commerce sales metrics and transaction logs, built with React functional components and Vite. The supplied static fixtures are used by the production deployment.
+Responsive React 18 + Vite dashboard for reviewing Meridian Commerce sales metrics and transaction logs. The deployed application uses the default static JSON fixture profile.
 
 ## Project links
 
@@ -9,20 +9,20 @@ Responsive React dashboard for Meridian Commerce sales metrics and transaction l
 
 ## Features
 
-- Four dashboard metrics: Net Sales, Total Orders, Paid Orders and Average Paid Order.
-- Transaction table with ID, date, product, quantity, unit price, total and status.
+- Four summary metrics: Net Sales, Total Orders, Paid Orders and Average Paid Order.
+- Transaction table with transaction ID, date, product, quantity, unit price, total and status.
 - Case-insensitive search by transaction ID or product.
 - Status filter: All, Paid, Pending and Refunded.
 - Combined search and status filtering.
-- Ascending/descending numeric total and chronological date sorting.
+- Ascending/descending sorting by date and total.
 - Reset control.
-- Client-side pagination (10, 20 or 50 rows per page), Previous/Next controls and record/page indicators.
-- Loading, fetch-error/retry, empty-data and no-match states.
+- Client-side pagination with 10, 20 or 50 rows per page, Previous/Next buttons and page/record indicators.
+- Loading, API error/retry, empty fixture and no-match states.
 - Responsive sidebar/navigation and INR/date formatting.
 
 ## Requirements
 
-- Node.js 22 (as specified in the supplied project brief)
+- Node.js 22 (project brief requirement)
 - npm
 
 ## Install and run locally
@@ -47,38 +47,44 @@ Vite writes the production build to `dist/`.
 
 ## Component structure and props
 
-The components are currently defined in `src/App.jsx`:
+The dashboard is separated into reusable functional components:
 
-| Component | Props | Responsibility |
+| Component file | Props | Responsibility |
 |---|---|---|
-| `App` (default export) | None | Fetches summary and transactions; owns data, loading/error, search, status, sort, navigation and pagination state; composes the dashboard. |
-| `SummaryCard` | `title`, `value`, `subtitle`, `icon`, `color` | Renders a single KPI/summary card. |
-| `Sidebar` | `open`, `onClose` | Renders the responsive navigation drawer and account footer. |
-| `SortButton` | `label`, `field`, `sort`, `onSort` | Displays the sort direction and invokes the selected sort. |
-| `TransactionTable` | `transactions`, `sort`, `onSort` | Renders transaction rows, sortable Date/Total headers and the no-match state. |
+| `src/App.jsx` — `App` | None | Fetches data and owns loading/error, search, status, sort, sidebar and pagination state; composes the page. |
+| `src/components/SummaryCard.jsx` — `SummaryCard` | `title`, `value`, `subtitle`, `icon`, `color` | Displays one sales KPI card. |
+| `src/components/Sidebar.jsx` — `Sidebar` | `open`, `onClose` | Displays responsive navigation and account footer. |
+| `src/components/SortButton.jsx` — `SortButton` | `label`, `field`, `sort`, `onSort` | Displays sort direction and requests a sort change. |
+| `src/components/TransactionTable.jsx` — `TransactionTable` | `transactions`, `sort`, `onSort` | Displays transaction rows, sortable Date/Total headings and no-match state. |
 
-### App state
+### State and data flow
 
-- `summary`: summary metric response object.
+- `summary`: summary response object.
 - `transactions`: complete transaction array returned by the API.
-- `loading`, `error`: request lifecycle and error display.
-- `search`, `status`: active text and status filters.
-- `sort`: selected field and ascending/descending direction.
-- `menuOpen`: responsive sidebar visibility.
-- `currentPage`, `pageSize`: pagination state. Page size options are 10, 20 and 50.
+- `loading`, `error`: request lifecycle and error display state.
+- `search`, `status`: active search term and status filter.
+- `sort`: selected sort field and ascending/descending direction.
+- `menuOpen`: mobile sidebar visibility.
+- `currentPage`, `pageSize`: pagination state. Page-size choices are 10, 20 and 50.
 
-Filtering and sorting are applied before pagination. Search, status and sort changes reset the current page to 1.
+Search and status filtering are applied before sorting and pagination. A search, status or sort change resets pagination to page 1.
 
-The entry point is `src/main.jsx`; the endpoint constants are in `src/api.js`. Current styling is in `src/App.css`.
+The React entry point is `src/main.jsx`. Endpoint constants are in `src/api.js`. Currency and date formatting helpers are in `src/utils/formatters.js`.
+
+## CSS Modules
+
+The dashboard uses CSS Modules. The shared module is `src/styles/App.module.css`; components import it as `styles` and reference local classes through the imported mapping (for example, `styles['summary-card']`). This keeps selectors locally scoped while preserving the existing visual design.
+
+`src/App.css` is retained as an old stylesheet backup and is not imported by the current application. The active styling is in `src/styles/App.module.css`.
 
 ## API integration
 
-The frontend performs two static GET requests:
+The frontend makes two static GET requests:
 
 - `GET {API_BASE}/summary.json`
 - `GET {API_BASE}/transactions.json`
 
-`src/api.js` sets `API_BASE` from `import.meta.env.VITE_API_BASE`, or falls back to `import.meta.env.BASE_URL + "api"`. The checked-in `.env.example` sets `VITE_API_BASE=/api`.
+`src/api.js` reads `import.meta.env.VITE_API_BASE`; if it is not set, it falls back to `import.meta.env.BASE_URL + "api"`. The checked-in `.env.example` sets `VITE_API_BASE=/api`.
 
 ### Default API response and production profile
 
@@ -99,15 +105,15 @@ The summary fixture contains:
 }
 ```
 
-The transaction fixture contains 36 rows. The verified fixture status totals are 28 Paid, 4 Pending and 4 Refunded. Currency amounts are rupees (not paise); dates are ISO `YYYY-MM-DD`. The transaction `total` is quantity multiplied by unitPrice. Net sales include Paid transactions only; average paid order is net sales divided by paidOrders, rounded to two decimals. Summary cards remain global while table filters are used.
+The transaction fixture contains 36 rows. Fixture status totals are 28 Paid, 4 Pending and 4 Refunded. Amounts are in INR, dates use ISO `YYYY-MM-DD`, and each transaction record contains `id`, `date`, `product`, `quantity`, `unitPrice`, `total` and `status`.
 
-Each transaction record contains `id`, `date`, `product`, `quantity`, `unitPrice`, `total` and `status`.
+The summary cards display the summary endpoint values. The table filters and sorts the transaction records on the client; they do not rewrite the summary totals.
 
 ### Fixture profiles
 
-- **Default:** `/api` — 36 transactions and the four supplied summary metrics. This is the profile that must be used in production.
-- **Empty:** `/api/empty` — `public/api/empty/summary.json` returns zero metrics and `public/api/empty/transactions.json` returns an empty array.
-- **Error:** `/api/error` — `public/api/error/README.txt` explains that both response files are intentionally absent to exercise request failure, invalid/HTML response handling and retry UI.
+- **Default:** `/api` — 36 transactions and the summary values above. This is the profile for production.
+- **Empty:** `/api/empty` — `public/api/empty/summary.json` returns zero metrics and `public/api/empty/transactions.json` returns an empty transactions array.
+- **Error:** `/api/error` — `public/api/error/README.txt` documents that both JSON response files are intentionally absent so the fetch-error/retry path can be exercised.
 
 To test an alternate profile locally:
 
@@ -131,9 +137,18 @@ meridian-sales-dashboard/
 │       └── error/
 │           └── README.txt
 ├── src/
+│   ├── components/
+│   │   ├── Sidebar.jsx
+│   │   ├── SortButton.jsx
+│   │   ├── SummaryCard.jsx
+│   │   └── TransactionTable.jsx
+│   ├── styles/
+│   │   └── App.module.css
+│   ├── utils/
+│   │   └── formatters.js
 │   ├── api.js
 │   ├── App.jsx
-│   ├── App.css
+│   ├── App.css              # Legacy backup; not imported
 │   └── main.jsx
 ├── .env.example
 ├── .gitignore
@@ -145,21 +160,19 @@ meridian-sales-dashboard/
 
 ## QA, evidence and limitations
 
-The supplied acceptance checklist is `INPUT_FILES/TEST_CASES.csv` (T01–T14). The repository-level completed record is `TEST_CASES.csv`. That CSV distinguishes screenshot/build evidence from developer-reported outcomes and records missing browser/version evidence rather than inventing it.
+The supplied acceptance checklist is `INPUT_FILES/TEST_CASES.csv` (T01–T14). The repository-level record is `TEST_CASES.csv`. It distinguishes outcomes supported by screenshots/build results from developer-reported results and identifies browser/version evidence that was not supplied.
 
-Known deviations/limitations:
-- The brief requested CSS Modules or Styled Components. The current implementation imports a regular stylesheet (`src/App.css`); this is a documented implementation deviation.
-- The supplied implementation uses static JSON fixtures, not a live database or transactional backend.
-- The package scripts are `dev`, `build` and `preview`; no automated test command is defined in `package.json`.
-- Browser versions and Firefox/Safari results must be reported only when actually measured. See `TEST_CASES.csv`.
-- Do not claim WCAG 2.2 AA certification; the design brief specifies contrast and keyboard-accessibility targets, not a certification.
+- The current app uses static JSON fixtures, not a live database or transactional backend.
+- The package scripts are `dev`, `build` and `preview`; `package.json` does not define an automated test script.
+- Chrome 158.0.0.0 is the browser version recorded for supplied browser evidence. Firefox and Safari execution are not evidenced in the current test record.
+- Viewport-specific, keyboard/accessibility and browser-console claims should be supported by actual test evidence. Do not claim WCAG 2.2 AA certification.
 
 ## Security and handover
 
-- The repository includes full source, package configuration and all default/empty/error fixtures.
+- The repository contains the source, package configuration and default/empty/error fixture profiles.
 - `.gitignore` excludes `node_modules/`, `dist/` and `.env.local`.
-- Do not commit secrets or `.env.local`.
-- The public repository link and live deployment should also be checked from a signed-out/private browser session before reviewer handover.
+- Do not commit credentials, secrets or `.env.local`.
+- The public repository and live deployment should be opened in a signed-out/private browser session before reviewer handover.
 
 ## Maintainer
 
