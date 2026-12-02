@@ -1,0 +1,51 @@
+MERIDIAN COMMERCE — SALES DASHBOARD
+COMPLETION NOTE
+
+Project: Meridian Commerce Sales Dashboard
+Developer: Ramesh Kumar
+
+GITHUB REPOSITORY
+https://github.com/mailsendramesh/meridian-sales-dashboard
+
+LIVE DEPLOYMENT
+https://meridian-sales-dashboard.vercel.app/
+
+IMPLEMENTED
+- Sales overview with four summary cards.
+- Transaction table with transaction details and status labels.
+- Search by transaction ID or product.
+- Status filter and Reset control.
+- Sorting by date and total amount.
+- Pagination with selectable page sizes (10, 20, 50), Previous/Next controls,
+  record range, and page count.
+- Loading and error/retry states.
+- Responsive sidebar navigation and INR/date formatting.
+
+VERIFICATION RECORDED
+- Production build: `npm run build` completed successfully, based on the
+  terminal screenshot shared during the project work.
+- Vercel deployment: deployment page showed Ready.
+- Live application: the deployed Transactions view loaded and displayed
+  36 of 36 records.
+- Pagination: the live page displayed 10 rows per page and Page 1 of 4.
+  The developer confirmed that pagination was working.
+
+DATA / SCOPE NOTE
+The current frontend loads static JSON resources from the project. This
+completion note does not claim a live database or production backend
+integration.
+
+REMAINING VERIFICATION
+Please complete the remaining manual checks in TEST_CASES.csv, especially
+search, each status filter, reset, both sort directions, empty/error states,
+and responsive layouts at the required device widths. Do not mark those
+checks as passed until they have actually been run.
+
+SUBMISSION
+Source code is available in the GitHub repository. Include this note,
+README.md, TEST_CASES.csv, and current desktop/tablet/mobile screenshots
+in the final client handover folder.
+
+Compensation / payment status: confirm the agreed amount and payment status
+against the platform/client record before sending; this note intentionally
+does not state an unverified amount or payment receipt.
