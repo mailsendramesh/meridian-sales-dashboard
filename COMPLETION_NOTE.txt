@@ -10,17 +10,17 @@ Meridian Commerce Sales Dashboard
 
 GITHUB REPOSITORY
 https://github.com/mailsendramesh/meridian-sales-dashboard
-The repository is public. Repository contents were checked through the connected GitHub account on 2 December 2026. The repository contains React source, Vite/package configuration, and default, empty and error API fixture profiles. The .gitignore excludes node_modules/, dist/ and .env.local. Verify anonymous reviewer access in a signed-out/private browser before submission.
+The repository is public. The source tree includes separate React components, a CSS Module, shared formatting utilities, package configuration and default/empty/error API fixture profiles. The latest refactor was pushed to the main branch. The repository's .gitignore excludes node_modules/, dist/ and .env.local. Public read access should be confirmed once more in a signed-out/private browser before handover.
 
 LIVE HTTPS DEPLOYMENT
 https://meridian-sales-dashboard.vercel.app/
-Vercel deployment was shown as Ready and the developer supplied live browser screenshots of the default dashboard, transaction search, product search, empty-result UI and pagination. The default profile is the production profile. Recheck anonymous access in a signed-out/private browser before handover.
+The Vercel dashboard screenshot supplied on 2 December 2026 showed the Production deployment as Ready for the refactoring commit on main. The Vercel deployment preview displayed the dashboard. The default API fixture profile is intended for production. Confirm the live URL from a signed-out/private browser before handover; this note does not claim an independent anonymous-browser check.
 
 AGREED COMPENSATION
-INR 949 — acknowledged as the agreed compensation for this job. This is not a statement that payment has been received.
+INR 949 — acknowledged as the agreed compensation for this job. This acknowledges the agreed amount only; it is not a receipt or confirmation that payment has been received.
 
 COMPLETION STATUS
-The React/Vite dashboard and requested source repository are published. The default static API fixtures contain 36 transactions and four summary metrics. The UI includes search, status filtering, combined filtering, date/total sorting, reset, loading/error/empty states and pagination. The developer reports that all functional checks were passed; the attached TEST_CASES.csv records the specific screenshot evidence, reported outcomes, browser/version information available, and items for which supporting evidence or version details were not supplied.
+The React/Vite dashboard is published in the public GitHub repository and deployed to Vercel. The UI includes the sales summary cards, transaction table, search, status filters, combined filtering, date/total sorting, reset, loading/error/empty states and client-side pagination. The latest source is organized into separate functional components, a CSS Module and shared formatting utilities. The developer supplied screenshots of the default dashboard, transaction search, product search, no-match state, pagination, successful local production build, successful GitHub push and Vercel Production deployment marked Ready.
 
 DEFAULT PRODUCTION DATA
 - Transactions: 36
@@ -30,12 +30,16 @@ DEFAULT PRODUCTION DATA
 - Net sales/revenue: INR 46,337
 - Average paid order: INR 1,654.89
 
-KNOWN DEVIATION / LIMITATION
-The supplied design brief asks for CSS Modules or Styled Components. The current implementation uses a regular external stylesheet at src/App.css. This deviation is disclosed in README.md. The app reads static JSON fixtures; it is not connected to a live database/backend.
+IMPLEMENTATION NOTES
+- CSS Modules are now used through src/styles/App.module.css. Components import the CSS Module and use scoped class mappings. src/App.css remains in the repository as a legacy backup and is not imported by the current app.
+- Data is served from static JSON fixtures; there is no live database or transactional backend.
+- See README.md for setup, component props, API endpoints and fixture profiles.
+- See TEST_CASES.csv for the T01–T14 test record, actual outcomes, browser/version information and evidence limitations.
 
 REVIEWER HANDOVER
 1. Review the public GitHub repository and live HTTPS deployment.
-2. Use the default /api profile in production.
-3. The single Google Drive submission folder must be shared with the authorized reviewer as Viewer. Drive sharing is a separate action and is not claimed complete by this note.
+2. Use the default /api fixture profile in production.
+3. Upload this file, README.md and TEST_CASES.csv into one Google Drive submission folder.
+4. Share that folder with the authorized reviewer using Viewer access. Drive sharing is a separate action and is not claimed complete by this note.
 
 Developer: Ramesh Kumar
