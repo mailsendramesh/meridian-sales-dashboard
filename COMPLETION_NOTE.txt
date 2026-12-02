@@ -1,51 +1,36 @@
 MERIDIAN COMMERCE — SALES DASHBOARD
 COMPLETION NOTE
 
+Job ID: bcl9bRqTECpv3DMJS2qA
 Project: Meridian Commerce Sales Dashboard
+Client: Aditi Nair
 Developer: Ramesh Kumar
 
 GITHUB REPOSITORY
 https://github.com/mailsendramesh/meridian-sales-dashboard
+Repository visibility: Public. The repository was inspected through the connected GitHub account on 2 December 2026. Public read access is available.
 
-LIVE DEPLOYMENT
+LIVE HTTPS DEPLOYMENT
 https://meridian-sales-dashboard.vercel.app/
+The developer supplied browser screenshots showing the production dashboard and pagination. Deployment was shown as Ready in Vercel. Recheck the URL in a signed-out/private browser window before handover; no claim of independent external link testing is made here.
 
-IMPLEMENTED
-- Sales overview with four summary cards.
-- Transaction table with transaction details and status labels.
-- Search by transaction ID or product.
-- Status filter and Reset control.
-- Sorting by date and total amount.
-- Pagination with selectable page sizes (10, 20, 50), Previous/Next controls,
-  record range, and page count.
-- Loading and error/retry states.
-- Responsive sidebar navigation and INR/date formatting.
+AGREED COMPENSATION
+INR 949 — acknowledged as the agreed project compensation. This is not a receipt or confirmation that payment has been received.
 
-VERIFICATION RECORDED
-- Production build: `npm run build` completed successfully, based on the
-  terminal screenshot shared during the project work.
-- Vercel deployment: deployment page showed Ready.
-- Live application: the deployed Transactions view loaded and displayed
-  36 of 36 records.
-- Pagination: the live page displayed 10 rows per page and Page 1 of 4.
-  The developer confirmed that pagination was working.
+COMPLETION STATUS
+The React/Vite source, package configuration, default JSON fixtures, empty/error fixture profiles, search/filter/sort controls, and client-side pagination are present in the public GitHub repository. The developer reports that functional checks passed and supplied live screenshots of the default dashboard, transaction search, product search, empty results, and pagination. See TEST_CASES.csv for evidence level and remaining limitations.
 
-DATA / SCOPE NOTE
-The current frontend loads static JSON resources from the project. This
-completion note does not claim a live database or production backend
-integration.
+DEFAULT DATA
+Production should use the default /api profile:
+- 36 transactions
+- 28 Paid, 4 Pending, 4 Refunded
+- Summary revenue INR 46,337; 36 orders; 28 paid orders; average paid order INR 1,654.89
 
-REMAINING VERIFICATION
-Please complete the remaining manual checks in TEST_CASES.csv, especially
-search, each status filter, reset, both sort directions, empty/error states,
-and responsive layouts at the required device widths. Do not mark those
-checks as passed until they have actually been run.
+LIMITATIONS / HANDOVER NOTES
+- Data is served from static JSON fixtures; there is no live database or transactional backend.
+- Browser versions must be recorded from the actual browser used. Do not infer versions from screenshots.
+- No complete independently captured cross-browser/browser-version matrix is claimed.
+- Verify both the GitHub repository and live HTTPS deployment from a signed-out/private browser session before final handover.
+- Google Drive folder creation and authorized reviewer Viewer sharing are separate required actions; this note does not claim that Drive sharing has already been performed.
 
-SUBMISSION
-Source code is available in the GitHub repository. Include this note,
-README.md, TEST_CASES.csv, and current desktop/tablet/mobile screenshots
-in the final client handover folder.
-
-Compensation / payment status: confirm the agreed amount and payment status
-against the platform/client record before sending; this note intentionally
-does not state an unverified amount or payment receipt.
+Repository contents exclude node_modules, dist, secrets and .env.local according to the repository tree and .gitignore reviewed at handover.
